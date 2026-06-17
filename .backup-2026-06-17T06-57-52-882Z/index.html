@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;margin:0;padding:0;overflow:auto}
+.app-window{width:100vw;height:100vh;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.titlebar{background:#f8f9fa;padding:10px 16px;border-bottom:1px solid #e9ecef;display:flex;justify-content:space-between;align-items:center;-webkit-app-region:drag}
+.titlebar .left{display:flex;align-items:center;gap:10px;-webkit-app-region:no-drag}.titlebar .logo{font-size:16px;font-weight:800;color:#fff;background:#7950f2;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px}.titlebar h1{font-size:14px;font-weight:700;color:#1a1a2e}.titlebar .version{font-size:10px;color:#adb5bd;background:#e9ecef;padding:2px 6px;border-radius:4px}
+.titlebar .win-btns{display:flex;gap:6px;-webkit-app-region:no-drag}.titlebar .win-btns span{width:12px;height:12px;border-radius:50%;display:inline-block;cursor:pointer;-webkit-app-region:no-drag}.win-btns .b1{background:#28c840}.win-btns .b2{background:#ffbd2e}.win-btns .b3{background:#ff5f57}
+.main{display:flex;flex:1;min-height:0;overflow:auto}
+.sidebar{width:220px;background:#f8f9fa;padding:12px;border-right:1px solid #e9ecef;flex-shrink:0;overflow-y:auto;max-height:none;display:flex;flex-direction:column;justify-content:flex-start}
+.sidebar h2{font-size:10px;font-weight:700;color:#868e96;text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;padding-bottom:4px;border-bottom:1px solid #e9ecef}
+.param-group{margin-bottom:12px}.param-group label{font-size:10px;font-weight:600;color:#343a40;margin-bottom:4px;display:block}.param-group .tags{display:flex;flex-wrap:wrap;gap:3px}
+.param-group .tag{padding:3px 8px;background:#fff;border:1px solid #dee2e6;border-radius:10px;font-size:10px;color:#495057;cursor:pointer;transition:all .15s;user-select:none}
+.param-group .tag:hover{border-color:#7950f2;background:#f8f5ff}.param-group .tag.active{background:#7950f2;color:#fff;border-color:#7950f2}
+.param-group .tag.sub{background:#f3f0ff;border-color:#d0bfff;font-size:9px}.param-group .tag.sub.active{background:#7950f2;color:#fff;border-color:#7950f2}.param-group .sub-row{display:flex;gap:3px;margin-top:3px}
+.content{flex:1;display:flex;padding:12px;gap:12px}
+.content-left{flex:1;display:flex;flex-direction:column}
+.prompt-box{background:#f1f3f5;border:1px solid #dee2e6;border-radius:8px;padding:12px;min-height:130px;flex:1;max-height:none;margin-bottom:6px;overflow-y:auto;font-size:13px;line-height:1.7;color:#343a40;outline:none}
+.prompt-box:focus{border-color:#7950f2;box-shadow:0 0 0 2px rgba(121,80,242,.15)}
+.prompt-box .tlabel{font-size:9px;font-weight:600;color:#868e96;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;pointer-events:none;display:block}
+.actions{display:flex;gap:6px;margin-bottom:6px;flex-shrink:0}
+.actions button{padding:6px 14px;background:#7950f2;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer}
+.actions button:hover{background:#6741d9}
+/* Storyboard */
+.sb-toggle{margin-bottom:6px}
+.sb-toggle .temp-btn{display:inline-block;padding:6px 14px;background:#fff;border:1px solid #dee2e6;border-radius:6px;font-size:12px;font-weight:600;color:#495057;cursor:pointer;user-select:none}
+.sb-toggle .temp-btn.active{background:#7950f2;color:#fff;border-color:#7950f2}
+.sb-grid{display:none;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;overflow-y:auto;max-height:340px}
+.sb-grid.show{display:grid}
+.sb-row{display:flex;flex-wrap:wrap;align-items:center;gap:2px;background:#f8f9fa;border:1px solid #e9ecef;border-radius:4px;padding:4px 6px}
+.sb-label{font-size:9px;font-weight:700;color:#495057;min-width:36px;white-space:nowrap;margin-right:2px}
+.sb-acts{display:flex;gap:2px;flex-wrap:wrap}
+.sb-btn{padding:3px 8px;background:#fff;border:1px solid #dee2e6;border-radius:4px;font-size:10px;color:#495057;cursor:pointer;user-select:none;transition:all .1s}
+.sb-btn:hover{background:#f3f0ff;border-color:#7950f2}.sb-btn.active{background:#7950f2;color:#fff;border-color:#7950f2}
+.sb-input{flex:1 1 60px;min-width:40px;padding:2px 6px;border:1px solid #dee2e6;border-radius:4px;font-size:9px;outline:none;background:#fff}
+.sb-input:focus{border-color:#7950f2}
+/* Template panel */
+.template-panel{width:130px;flex-shrink:0;background:#f8f9fa;border:1px solid #e9ecef;border-radius:8px;padding:10px}
+.template-panel .tlabel{font-size:9px;font-weight:700;color:#868e96;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.temp-btn{display:block;width:100%;padding:6px 8px;margin-bottom:4px;background:#fff;border:1px solid #dee2e6;border-radius:6px;font-size:10px;font-weight:600;color:#495057;cursor:pointer;text-align:left;transition:all .15s;user-select:none}
+.temp-btn:hover{background:#f3f0ff;border-color:#7950f2;color:#7950f2}.temp-btn.active{background:#7950f2;color:#fff;border-color:#7950f2}
+.website-bar{border-top:1px solid #e9ecef;padding:6px 12px;background:#f8f9fa;display:flex;gap:5px;align-items:center}
+.website-bar .label{font-size:8px;font-weight:600;color:#868e96;margin-right:3px;text-transform:uppercase;letter-spacing:.5px}
+.website-bar .icon{width:auto;height:auto;padding:4px 10px;border-radius:6px;background:#fff;border:1px solid #dee2e6;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#495057;cursor:pointer;text-decoration:none;white-space:nowrap}
+.website-bar .icon:hover{background:#7950f2;color:#fff;border-color:#7950f2}
+.sb-section{margin-top:auto;flex-shrink:0}
+.actions-bar{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-shrink:0}
+.actions-bar .links{display:flex;gap:4px}
+.resize-handle{width:4px;cursor:col-resize;background:transparent;flex-shrink:0;position:relative;z-index:10}
+.resize-handle:hover,.resize-handle:active{background:#7950f2}
+</style></head><body>
+<div class="app-window">
+<div class="titlebar"><div class="left"><span class="logo">B</span><h1>B79的提示词工坊</h1><span class="version">v1.0.0</span></div><div style="display:flex;align-items:center;gap:4px;font-size:11px;color:#868e96;-webkit-app-region:no-drag"><span style="font-weight:600;color:#343a40">B79老师:</span><span id="wechatId" style="cursor:pointer;user-select:none;color:#7950f2;font-weight:600" title="点击复制微信号">B79-Archviz</span><span id="titleCopyBtn" style="font-size:10px;cursor:pointer;color:#7950f2;font-weight:600;padding:2px 6px;background:#f3f0ff;border-radius:4px" title="复制微信号">📋 复制</span></div><div class="win-btns"><span class="b1" onclick="try{require('electron').ipcRenderer.send('window-minimize')}catch(e){}"></span><span class="b2" onclick="try{require('electron').ipcRenderer.send('window-maximize')}catch(e){}"></span><span class="b3" onclick="try{require('electron').ipcRenderer.send('window-close')}catch(e){}"></span></div></div>
+<div class="main">
+
+<!-- Left: parameters -->
+<div class="sidebar"><h2>参数选择</h2>
+<div class="param-group" data-group="camera"><label>① 相机设备</label><div class="tags">
+<span class="tag" data-value="iPhone 17 Pro">iPhone 17 Pro</span><span class="tag" data-value="佳能EOS R5">佳能EOS R5</span>
+<span class="tag active" data-value="富士GFX100S II">富士GFX100S II</span><span class="tag" data-value="哈苏X2D">哈苏X2D</span>
+</div></div>
+<div class="param-group" data-group="time"><label>② 时段</label><div class="tags">
+<span class="tag" data-value="清晨">清晨</span><span class="tag" data-value="上午10点">上午10点</span><span class="tag" data-value="中午12点">中午12点</span>
+<span class="tag active" data-value="下午2点">下午2点</span><span class="tag" data-value="下午4点">下午4点</span><span class="tag" data-value="傍晚">傍晚</span><span class="tag" data-value="夜晚">夜晚</span>
+</div></div>
+<div class="param-group" data-group="location"><label>③ 地点</label><div class="tags">
+<span class="tag active" data-value="南京">南京</span>
+<span class="tag" data-value="成都">成都</span>
+<span class="tag" data-value="云南">云南</span>
+<span class="tag" data-value="巴西">巴西</span>
+</div></div>
+<div class="param-group" data-group="weather"><label>④ 天气</label><div class="tags">
+<span class="tag active" data-value="自然光">自然光</span><span class="tag" data-value="树影">树影</span>
+<span class="tag" data-value="阳光">阳光</span><span class="tag" data-value="阴雨天">阴雨天</span>
+<span class="tag" data-value="雪天">雪天</span><span class="tag" data-value="雾天">雾天</span>
+</div></div>
+<div class="param-group" data-group="indoorLight"><label>⑤ 室内光</label><div class="tags">
+<span class="tag" data-value="吊顶灯带">吊顶灯带</span>
+<span class="tag" data-value="壁灯">壁灯</span>
+<span class="tag" data-value="台灯">台灯</span>
+<span class="tag" data-value="落地灯">落地灯</span>
+<span class="tag" data-value="射灯">射灯</span>
+</div></div>
+<div class="param-group" data-group="atmosphere"><label>⑤ 空间氛围（可多选）</label><div class="tags" data-multiselect>
+<span class="tag active" data-value="明亮">明亮</span><span class="tag active" data-value="通透">通透</span>
+<span class="tag" data-value="温馨">温馨</span><span class="tag" data-value="复古">复古</span>
+<span class="tag" data-value="科技感">科技感</span><span class="tag" data-value="自然">自然</span><span class="tag" data-value="冷峻">冷峻</span>
+</div></div>
+<div class="param-group" data-group="gender"><label>⑥ 人物</label><div class="tags">
+<span class="tag active" data-value="男性">男性</span><span class="tag" data-value="女性">女性</span></div>
+<div class="sub-row">
+<span class="tag sub active" data-value="动态模糊">动态模糊</span>
+<span class="tag sub" data-value="在沙发上看书">在沙发上看书</span>
+</div></div>
+</div>
+<div class="resize-handle" id="resizeHandle"></div>
+
+<!-- Right: prompt + storyboard + templates -->
+<div class="content">
+<div class="content-left">
+<div class="actions" style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-shrink:0"><button id="copyBtn">📋 复制</button><div style="margin-left:auto;display:flex;gap:4px"><a href="https://v.douyin.com/17yChHQXAFM/" target="_blank" style="display:inline-block;padding:3px 10px;background:#1a1a2e;color:#fff;border:none;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;text-decoration:none">抖音</a><a href="https://xhslink.com/m/9veGahhEshb" target="_blank" style="display:inline-block;padding:3px 10px;background:#ff2442;color:#fff;border:none;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;text-decoration:none">小红书</a></div></div>
+<div class="prompt-box" id="promptOutput" contenteditable="true"><span class="tlabel">生成的提示词</span></div>
+<div class="sb-section"><div class="sb-toggle"><span class="temp-btn" id="sbToggle">🎬 分镜脚本</span></div>
+<div class="sb-grid" id="sbGrid"></div></div>
+</div>
+
+<div class="template-panel">
+<div class="tlabel">📋 模板库</div>
+<span class="temp-btn" data-temp="0">🎬 分镜动画</span>
+<span class="temp-btn" data-temp="1">📐 Su截图</span>
+<span class="temp-btn" data-temp="2">🚀 穿梭动画</span>
+<span class="temp-btn" data-temp="3">💡 灯光动画</span>
+<span class="temp-btn" data-temp="4">🏗 施工动画</span>
+</div>
+</div>
+
+</div>
+<div class="website-bar">
+<span class="label">常用工具</span>
+<a class="icon" href="https://www.runninghub.cn/ai-detail/2062227116770545666" target="_blank" title="超清放大">放大</a>
+<a class="icon" href="https://spsc.uk/#/dashboard?invite=Z52JW6&login=1" target="_blank" title="菠萝包AI">菠萝包</a>
+<a class="icon" href="https://www.fengbaoch.com/?referralCode=RHH14NJW" target="_blank" title="风暴AI">风暴</a>
+<a class="icon" href="https://www.znzmo.com/" target="_blank" title="知末">知末</a>
+<a class="icon" href="https://fcnniwmcpopm.feishu.cn/wiki/GpixwIOpSipwbrkqiQfcYZyRnoc" target="_blank" title="提示词文档">文档</a>
+<a class="icon" href="https://jimeng.jianying.com/ai-tool/generate" target="_blank" title="即梦">即梦</a>
+
+
+<div style="display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:10px;color:#868e96;border-left:1px solid #dee2e6;padding-left:8px">
+  <span style="font-weight:600;color:#495057">商务合作:</span>
+  <span id="bizWechat" style="cursor:pointer;user-select:none;color:#7950f2;font-weight:600" title="点击复制微信号">run594657902</span>
+  <span id="bizCopyBtn" style="font-size:10px;cursor:pointer;color:#7950f2;font-weight:600;padding:2px 6px;background:#f3f0ff;border-radius:4px" title="复制微信号">📋 复制</span>
+</div>
+</div>
+
+<script>
+var wm={}; wm["自然光"]="柔和的漫射自然光"; wm["树影"]="太阳透过树在室内投射出斑驳模糊树影";
+wm["阳光"]="有阳光"; wm["阴雨天"]="阴雨天"; wm["雪天"]="雪天"; wm["雾天"]="雾天";
+
+var templates=[
+"基于上传的图生成分镜特写镜头，并将九张图以3*3的形式拼在一起。",
+"转化为干净的纹理图，仅保留画面物体的固有纹理，确保物体固有纹理对比层次清晰，色彩关系明确，去除多余杂色与渐变，保留墙面地面家具的纹理，带黑色线条描边。",
+"去掉图上的红色线条。红线和箭头仅作为镜头运动路径指示参考，最终成片中不得出现红线，箭头等。镜头以第一人称FPV视角呈现，超高速运镜，电影级，一镜到底，严格沿着图中的红色路径运动，不要偏离，不要跳步，不要简化路线。镜头从【起点】开始，经过【节点1】，随后【节点2】，再到【节点3】，最后到达【终点主体】。画面要求写实，运动顺滑稳定，速度感强，空间连续清晰，不要重复建筑，不要变形，不要文字，不要水印。",
+"生成 \u201c室内灯光依次开启\u201d 的视频。空间结构、材质、家具、构图保持不变，不新增人物和物体。镜头全程缓慢、稳定、均速向前推进，不抖动、不变焦。开灯方式必须像真实开关：每组灯光瞬间通电、单帧点亮、干脆利落。禁止渐亮、叠化、溶解、拖影、光效蔓延。0-1秒：全场关灯暗场。1秒：后方led屏幕和背板灯带和穿孔发光板瞬间打开，led屏幕画面开始播放。2秒：顶部led屏幕瞬间打开并播放画面。3秒：左右橙色发光灯条逐组瞬间打开。4秒：左右两侧led屏幕逐组瞬间打开并播放画面。5秒：后方白色灯带依次瞬间打开。6秒：蓝色弧形灯带依次瞬间打开。7秒：右侧地台灯带打开。8-10秒：保持最终亮灯状态。不要闪烁、不要曝光变化、不要空间变形、不要镜头晃动、不要AI感、不要模糊、不要新增物体、不要渐变、不要叠化。",
+"0-2 秒：主体外墙改造 —— 工人搭建脚手架，开始砖筑和抹灰，勾勒出图 2 中门头外墙轮廓。2-5 秒：外立面精装与玻璃安装 —— 工人涂刷肌理漆，招牌上安装木框，和石头造型，安装玻璃门。5-8 秒：室内造型精装——室内墙面顶面造型安装，地面铺装，摆放家具。8-10秒：招牌安装与完工冲定 —— 工人安装餐厅招牌并做最后清洁，画面完美冲定至图 2。"
+];
+
+var sbActions={0:"镜头缓慢前推",1:"镜头缓慢上移",2:"镜头缓慢下移",3:"镜头缓慢旋转",4:"镜头不动"};
+
+// Storyboard state
+var sbActive=false;
+var sbData={};
+for(var i=0;i<9;i++){sbData[i]={act:-1,custom:""}}
+
+function setPrompt(t){document.getElementById("promptOutput").innerHTML='<span class="tlabel">生成的提示词</span>' + t;}
+function getPrompt(){var el=document.getElementById("promptOutput");var label=el.querySelector(".tlabel");if(label){return el.innerText.replace(label.textContent,"").trim()}return el.innerText.trim()}
+
+function ga(g){var e=document.querySelector("[data-group='"+g+"'] > .tags > .tag.active");return e?e.dataset.value:null}
+function gaAll(g){var els=document.querySelectorAll("[data-group='"+g+"'] .tag.active:not(.sub)");var r=[];for(var i=0;i<els.length;i++)r.push(els[i].dataset.value);return r}
+function gs(){var e=document.querySelector("[data-group='gender'] .tag.sub.active");return e?e.dataset.value:null}
+
+function bp(){
+  if(sbActive) return;
+  var parts=[];
+  var c=ga("camera");if(c)parts.push("使用"+c+"拍摄的照片，严格保持原图设计，结构不变，保持视角不变");
+  var t=ga("time");if(t)parts.push(t);
+  var l=ga("location");if(l)parts.push("地点:"+l);
+  var w=ga("weather");if(w)parts.push(wm[w]||w);
+  var il=document.querySelector("[data-group='indoorLight'] .tag.active");if(il)parts.push(il.dataset.value+"打开");
+  var aa=gaAll("atmosphere");if(aa.length>0)parts.push(aa.join("，"));
+  var g=ga("gender");var s=gs();
+  if(g&&s)parts.push("生成一个亚洲"+g+"，"+s);else if(g)parts.push("生成一个亚洲"+g);
+  setPrompt(parts.join("，")+"。");
+}
+
+// Build storyboard grid
+function buildSBGrid(){
+  var grid=document.getElementById("sbGrid");grid.innerHTML="";
+  for(var i=0;i<9;i++){
+    var row=document.createElement("div");row.className="sb-row";
+    var label=document.createElement("span");label.className="sb-label";label.textContent="镜头"+(i+1);
+    var acts=document.createElement("div");acts.className="sb-acts";
+    var actions=["前推","上移","下移","旋转","不动"];
+    for(var j=0;j<5;j++){
+      var btn=document.createElement("span");btn.className="sb-btn";btn.textContent=actions[j];btn.dataset.shot=i;btn.dataset.action=j;
+      if(sbData[i].act===j)btn.classList.add("active");
+      (function(shotIdx,actIdx){
+        btn.addEventListener("click",function(){
+          if(sbData[shotIdx].act===actIdx){sbData[shotIdx].act=-1;this.classList.remove("active")}
+          else{
+            var parent=this.parentElement;
+            var siblings=parent.querySelectorAll(".sb-btn.active");
+            for(var k=0;k<siblings.length;k++)siblings[k].classList.remove("active");
+            sbData[shotIdx].act=actIdx;this.classList.add("active");
+          }
+          updateSBOutput();
+        });
+      })(i,j);
+      acts.appendChild(btn);
+    }
+    var input=document.createElement("input");input.className="sb-input";input.placeholder="自定义...";
+    if(sbData[i].custom)input.value=sbData[i].custom;
+    (function(shotIdx){
+      input.addEventListener("input",function(){sbData[shotIdx].custom=this.value;updateSBOutput();});
+    })(i);
+    row.appendChild(label);row.appendChild(acts);row.appendChild(input);grid.appendChild(row);
+  }
+}
+
+function updateSBOutput(){
+  var parts=[];
+  for(var i=0;i<9;i++){
+    var d=sbData[i];
+    if(d.act>=0){
+      var text="分镜"+(i+1)+"："+sbActions[d.act];
+      if(d.custom)text+=d.custom;
+      parts.push(text);
+    }
+  }
+  setPrompt(parts.join("；"));
+}
+
+// Toggle storyboard
+document.getElementById("sbToggle").addEventListener("click",function(){
+  sbActive=!sbActive;
+  this.classList.toggle("active");
+  var grid=document.getElementById("sbGrid");
+  if(sbActive){
+    grid.classList.add("show");buildSBGrid();updateSBOutput();
+    document.querySelectorAll(".temp-btn.active").forEach(function(x){x.classList.remove("active")});
+  }else{
+    grid.classList.remove("show");for(var i=0;i<9;i++){sbData[i]={act:-1,custom:""}}
+    document.querySelectorAll(".param-group .tag.active, .param-group .tag.sub.active").forEach(function(x){x.classList.remove("active")});
+    document.querySelector("[data-group='camera'] .tag[data-value='富士GFX100S II']").classList.add("active");
+    document.querySelector("[data-group='time'] .tag[data-value='下午2点']").classList.add("active");
+    document.querySelector("[data-group='location'] .tag[data-value='南京']").classList.add("active");
+    document.querySelector("[data-group='weather'] .tag[data-value='自然光']").classList.add("active");
+    document.querySelector("[data-group='atmosphere'] .tag[data-value='明亮']").classList.add("active");
+    document.querySelector("[data-group='atmosphere'] .tag[data-value='通透']").classList.add("active");
+    document.querySelector("[data-group='gender'] .tag[data-value='男性']").classList.add("active");
+    document.querySelector("[data-group='location'] .tag[data-value='南京']").classList.add("active");
+    document.querySelector("[data-group='gender'] .tag.sub[data-value='动态模糊']").classList.add("active");
+    document.querySelectorAll("[data-group='indoorLight'] .tag.active").forEach(function(x){x.classList.remove("active")});
+    bp();
+  }
+});
+
+// Event handlers
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.classList.contains("tag")&&!sbActive){
+    var par=t.closest(".tags, .sub-row");
+    var mul=par&&par.hasAttribute("data-multiselect");
+    if(mul){t.classList.toggle("active")}else if(par){
+      if(t.classList.contains("active")){t.classList.remove("active")}else{
+      var acts=par.querySelectorAll(".tag.active");for(var i=0;i<acts.length;i++)acts[i].classList.remove("active");
+      t.classList.add("active");}}
+    document.querySelectorAll(".temp-btn.active").forEach(function(x){x.classList.remove("active")});
+    bp();}
+  if(t.classList.contains("temp-btn")&&t.parentElement.classList.contains("template-panel")){
+    document.querySelectorAll(".temp-btn.active").forEach(function(x){x.classList.remove("active")});
+    t.classList.add("active");
+    var idx=parseInt(t.getAttribute("data-temp"));
+    setPrompt(templates[idx]);
+    if(sbActive){document.getElementById("sbToggle").click()}
+  }
+});
+
+document.getElementById("copyBtn").addEventListener("click",function(){
+  navigator.clipboard.writeText(getPrompt());
+  this.textContent="✅ 已复制";var b=this;setTimeout(function(){b.textContent="📋 复制"},1500);});
+
+bp();
+var wcCopy=function(){navigator.clipboard.writeText("B79-Archviz");var e=document.getElementById("wechatId");e.textContent="✅ 已复制";setTimeout(function(){e.textContent="B79-Archviz"},1500);document.getElementById("titleCopyBtn").textContent="✅ 已复制";setTimeout(function(){document.getElementById("titleCopyBtn").textContent="📋 复制"},1500);};
+var bizCopy=function(){navigator.clipboard.writeText("run594657902");var e=document.getElementById("bizWechat");e.textContent="✅ 已复制";setTimeout(function(){e.textContent="run594657902"},1500);document.getElementById("bizCopyBtn").textContent="✅ 已复制";setTimeout(function(){document.getElementById("bizCopyBtn").textContent="📋 复制"},1500);};
+document.getElementById("wechatId").addEventListener("click",wcCopy);
+document.getElementById("titleCopyBtn").addEventListener("click",wcCopy);
+document.getElementById("bizWechat").addEventListener("click",bizCopy);
+document.getElementById('bizCopyBtn').addEventListener('click',bizCopy);
+var rh=document.getElementById('resizeHandle');var sb=document.querySelector('.sidebar');var resizeId=false;var startX,startW;if(rh){rh.onmousedown=function(e){resizeId=true;startX=e.clientX;startW=sb.getBoundingClientRect().width;document.body.style.cursor='col-resize';document.body.style.userSelect='none';e.preventDefault()};document.onmousemove=function(e){if(!resizeId)return;var nw=startW+(e.clientX-startX);nw=Math.max(120,Math.min(380,nw));sb.style.width=nw+'px'};document.onmouseup=function(){if(resizeId){resizeId=false;document.body.style.cursor='';document.body.style.userSelect=''}}}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "name": "prompt-workshop",
+  "version": "1.0.0",
+  "description": "B79的提示词工坊 - AI提示词生成工具",
+  "homepage": "https://github.com/B790324/prompt-workshop",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder build --win",
+    "build:dir": "electron-builder build --win --dir",
+    "pack": "electron-builder --win --x64",
+    "dist": "electron-builder build --win --x64 --publish always",
+    "start:dev": "electron ."
+  },
+  "author": "B79",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.0.0"
+  },
+  "build": {
+    "appId": "com.b79.prompt-workshop",
+    "productName": "B79的提示词工坊",
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "B79-PromptWorkshop-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "B79的提示词工坊",
+      "artifactName": "B79-PromptWorkshop-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "B790324",
+        "repo": "prompt-workshop",
+        "private": false
+      }
+    ],
+    "electronDownload": {
+      "mirror": "https://npmmirror.com/mirrors/electron/"
+    },
+    "electronDist": "node_modules/.pnpm/electron@33.4.11/node_modules/electron/dist"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron"
+    ]
+  }
+}
